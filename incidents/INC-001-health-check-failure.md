@@ -13,7 +13,7 @@
 1. Check `/health` and record the HTTP status.
 2. Check `docker compose ps` and the container health status.
 3. Inspect application logs.
-4. Open `/metrics` and find `cloudops_health_status`.
+4. Open `/metrics` and find `cloudforge_health_status`.
 5. Identify how the lab's failure simulation changes health state.
 
 ## Recovery

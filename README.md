@@ -1,4 +1,4 @@
-# CloudOps Lab
+# CloudForge
 
 A small incident-tracking API with the full path around it: tests, a scanned container image, a keyless GitHub Actions deploy to AWS, and monitoring. The app is deliberately tiny so the focus stays on operating it.
 
@@ -30,7 +30,7 @@ AWS VPC 10.20.0.0/16
 | Operations | Prometheus, Grafana, runbook, incident report | `monitoring/`, `runbooks/`, `incidents/` |
 
 Kubernetes is exercised locally and in CI only. The AWS deployment runs a single container on EC2 to keep cost low.
-cc
+
 ## Run locally
 
 ```bash

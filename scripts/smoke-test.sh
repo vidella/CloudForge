@@ -8,5 +8,5 @@ for path in / /health /ready /version /api/incidents; do
   echo
 done
 metrics=$(curl --fail --silent --max-time 5 "$BASE_URL/metrics")
-grep -q '^cloudops_health_status 1' <<<"$metrics"
+grep -q '^cloudforge_health_status 1' <<<"$metrics"
 echo "Smoke test passed."

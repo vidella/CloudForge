@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small instrumented incident-tracking API for the CloudOps Lab."""
+"""Small instrumented incident-tracking API for the CloudForge."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 import hmac
@@ -28,24 +28,24 @@ def metrics_text():
         requests = sorted(REQUESTS.items())
         healthy = STATE["healthy"]
     lines = [
-        "# HELP cloudops_http_requests_total HTTP requests by method and status.",
-        "# TYPE cloudops_http_requests_total counter",
+        "# HELP cloudforge_http_requests_total HTTP requests by method and status.",
+        "# TYPE cloudforge_http_requests_total counter",
     ]
     for (method, status), count in requests:
-        lines.append(f'cloudops_http_requests_total{{method="{method}",status="{status}"}} {count}')
+        lines.append(f'cloudforge_http_requests_total{{method="{method}",status="{status}"}} {count}')
     lines += [
-        "# HELP cloudops_process_uptime_seconds Time since this process started.",
-        "# TYPE cloudops_process_uptime_seconds gauge",
-        f"cloudops_process_uptime_seconds {time.time() - STARTED:.2f}",
-        "# HELP cloudops_health_status Whether the application health check passes.",
-        "# TYPE cloudops_health_status gauge",
-        f"cloudops_health_status {1 if healthy else 0}",
+        "# HELP cloudforge_process_uptime_seconds Time since this process started.",
+        "# TYPE cloudforge_process_uptime_seconds gauge",
+        f"cloudforge_process_uptime_seconds {time.time() - STARTED:.2f}",
+        "# HELP cloudforge_health_status Whether the application health check passes.",
+        "# TYPE cloudforge_health_status gauge",
+        f"cloudforge_health_status {1 if healthy else 0}",
     ]
     return "\n".join(lines) + "\n"
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "CloudOpsLab"
+    server_version = "cloudforgeLab"
     sys_version = ""
     timeout = 10  # drop clients that stall
 
@@ -61,7 +61,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlparse(self.path).path
         if path == "/":
-            self._send(200, {"service": "cloudops-lab", "version": VERSION})
+            self._send(200, {"service": "cloudforge", "version": VERSION})
         elif path == "/health":
             healthy = STATE["healthy"]
             self._send(200 if healthy else 503, {"status": "healthy" if healthy else "unhealthy"})

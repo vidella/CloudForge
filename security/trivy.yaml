@@ -1,5 +1,5 @@
 # Example local scan:
-# trivy image --config security/trivy.yaml cloudops-lab-app
+# trivy image --config security/trivy.yaml cloudforge-app
 severity:
   - HIGH
   - CRITICAL

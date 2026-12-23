@@ -1,7 +1,7 @@
 {
-  "uid": "cloudops-overview",
-  "title": "CloudOps Lab Overview",
-  "tags": ["cloudops", "training"],
+  "uid": "cloudforgeoverview",
+  "title": "CloudForge Overview",
+  "tags": ["cloudforge", "training"],
   "timezone": "browser",
   "schemaVersion": 39,
   "version": 1,
@@ -13,7 +13,7 @@
       "title": "HTTP requests by method",
       "gridPos": {"h": 9, "w": 12, "x": 0, "y": 0},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "targets": [{"expr": "cloudops_http_requests_total", "legendFormat": "{{method}} {{status}}", "refId": "A"}]
+      "targets": [{"expr": "cloudforge_http_requests_total", "legendFormat": "{{method}} {{status}}", "refId": "A"}]
     },
     {
       "id": 2,
@@ -21,7 +21,7 @@
       "title": "Application health (1 = healthy, 0 = unhealthy)",
       "gridPos": {"h": 9, "w": 6, "x": 12, "y": 0},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "targets": [{"expr": "cloudops_health_status", "legendFormat": "health", "refId": "A"}]
+      "targets": [{"expr": "cloudforge_health_status", "legendFormat": "health", "refId": "A"}]
     },
     {
       "id": 3,
@@ -29,7 +29,7 @@
       "title": "Application uptime (seconds)",
       "gridPos": {"h": 9, "w": 6, "x": 18, "y": 0},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "targets": [{"expr": "cloudops_process_uptime_seconds", "legendFormat": "uptime", "refId": "A"}]
+      "targets": [{"expr": "cloudforge_process_uptime_seconds", "legendFormat": "uptime", "refId": "A"}]
     }
   ]
 }

@@ -1,14 +1,14 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: cloudops-app
+  name: cloudforgeapp
   labels:
-    app: cloudops-app
+    app: cloudforgeapp
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: cloudops-app
+      app: cloudforgeapp
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -17,7 +17,7 @@ spec:
   template:
     metadata:
       labels:
-        app: cloudops-app
+        app: cloudforgeapp
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -28,7 +28,7 @@ spec:
       containers:
         - name: app
           # Local image for kind. Build it and `kind load` it first.
-          image: cloudops-lab:local
+          image: cloudforge:local
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -60,10 +60,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: cloudops-app
+  name: cloudforgeapp
 spec:
   selector:
-    app: cloudops-app
+    app: cloudforgeapp
   ports:
     - name: http
       port: 8000

@@ -2,7 +2,7 @@
 
 Terraform creates:
 
-- a log group (`/cloudops-lab/app`, 7-day retention) that receives the container's JSON logs
+- a log group (`/cloudforge/app`, 7-day retention) that receives the container's JSON logs
 - an alarm on failed EC2 status checks (it has no notification action yet)
 
 Query errors in Logs Insights:

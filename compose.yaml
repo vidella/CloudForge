@@ -1,8 +1,8 @@
 services:
   app:
     build: ./app
-    image: cloudops-lab-app
-    container_name: cloudops-app
+    image: cloudforge-app
+    container_name: cloudforgeapp
     ports:
       - "127.0.0.1:8000:8000"
     environment:
@@ -17,11 +17,11 @@ services:
       retries: 3
       start_period: 5s
     networks:
-      - cloudops
+      - cloudforge
 
   prometheus:
     image: prom/prometheus:v3.2.1
-    container_name: cloudops-prometheus
+    container_name: cloudforgeprometheus
     ports:
       - "127.0.0.1:9090:9090"
     volumes:
@@ -30,11 +30,11 @@ services:
       - app
     restart: unless-stopped
     networks:
-      - cloudops
+      - cloudforge
 
   grafana:
     image: grafana/grafana:11.5.2
-    container_name: cloudops-grafana
+    container_name: cloudforgegrafana
     ports:
       - "127.0.0.1:3000:3000"
     environment:
@@ -50,10 +50,10 @@ services:
       - prometheus
     restart: unless-stopped
     networks:
-      - cloudops
+      - cloudforge
 
 networks:
-  cloudops:
+  cloudforge:
     driver: bridge
 
 volumes:

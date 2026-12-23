@@ -5,7 +5,7 @@ set -euo pipefail
 IMAGE="$1"
 REGION="$2"
 LOG_GROUP="$3"
-NAME=cloudops-app
+NAME=cloudforgeapp
 
 aws ecr get-login-password --region "$REGION" |
   docker login --username AWS --password-stdin "${IMAGE%%/*}"

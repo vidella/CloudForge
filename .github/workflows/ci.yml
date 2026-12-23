@@ -45,7 +45,7 @@ jobs:
         # Pinned to a commit: tags on this action were hijacked in March 2026.
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: cloudops-lab-app
+          image-ref: cloudforge-app
           exit-code: "1"
           ignore-unfixed: true
           severity: CRITICAL,HIGH
@@ -65,13 +65,13 @@ jobs:
           cluster_name: ci
       - name: Build and load image
         run: |
-          docker build -t cloudops-lab:local app
-          kind load docker-image cloudops-lab:local --name ci
+          docker build -t cloudforge:local app
+          kind load docker-image cloudforge:local --name ci
       - name: Deploy and verify
         run: |
           kubectl apply -f kubernetes/deployment.yaml
-          kubectl rollout status deployment/cloudops-app --timeout=120s
-          kubectl port-forward service/cloudops-app 8000:8000 &
+          kubectl rollout status deployment/cloudforgeapp --timeout=120s
+          kubectl port-forward service/cloudforgeapp 8000:8000 &
           curl --retry 10 --retry-connrefused --retry-delay 2 -fsS http://localhost:8000/health
           ./scripts/smoke-test.sh
       - name: Debug information on failure
@@ -79,4 +79,4 @@ jobs:
         run: |
           kubectl get pods
           kubectl describe pods
-          kubectl logs deployment/cloudops-app
+          kubectl logs deployment/cloudforgeapp

@@ -5,7 +5,7 @@ Use this sequence when the demo application appears unavailable. Do not jump str
 1. Confirm the symptom: `curl -i http://localhost:8000/health`
 2. Check container state: `docker compose ps`
 3. Inspect recent logs: `docker compose logs --tail=100 app`
-4. Inspect health details: `docker inspect cloudops-app --format '{{json .State.Health}}'`
+4. Inspect health details: `docker inspect cloudforgeapp --format '{{json .State.Health}}'`
 5. Check metrics: `curl -s http://localhost:8000/metrics`
 6. Check Prometheus targets at `http://localhost:9090/targets`.
 7. Check Grafana at `http://localhost:3000`.

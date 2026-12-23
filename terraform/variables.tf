@@ -7,7 +7,7 @@ variable "aws_region" {
 variable "project_name" {
   description = "Prefix for resource names."
   type        = string
-  default     = "cloudops-lab"
+  default     = "cloudforge"
 }
 
 variable "instance_type" {
@@ -27,7 +27,7 @@ variable "allowed_http_cidr" {
 }
 
 variable "github_subject_prefix" {
-  description = "Your repo's OIDC subject prefix, for example repo:you@123/cloudops-lab@456 (see docs/SETUP.md)."
+  description = "Your repo's OIDC subject prefix, for example repo:you@123/cloudforge@456 (see docs/SETUP.md)."
   type        = string
 
   validation {
