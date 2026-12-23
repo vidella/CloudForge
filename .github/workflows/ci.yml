@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call: # reused by deploy.yml so nothing ships without passing
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Lint shell scripts
+        run: shellcheck scripts/*.sh automation/*.sh
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      - run: terraform -chdir=terraform fmt -check -diff
+      - run: terraform -chdir=terraform init -backend=false
+      - run: terraform -chdir=terraform validate
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      GRAFANA_PASSWORD: ci-only-not-a-real-secret
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Start the app with Compose
+        run: docker compose up --build --wait app
+      - name: Smoke test
+        run: ./scripts/smoke-test.sh
+      - name: Scan image with Trivy
+        # Pinned to a commit: tags on this action were hijacked in March 2026.
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: cloudops-lab-app
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs app
+      - if: always()
+        run: docker compose down -v
+
+  kubernetes:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          cluster_name: ci
+      - name: Build and load image
+        run: |
+          docker build -t cloudops-lab:local app
+          kind load docker-image cloudops-lab:local --name ci
+      - name: Deploy and verify
+        run: |
+          kubectl apply -f kubernetes/deployment.yaml
+          kubectl rollout status deployment/cloudops-app --timeout=120s
+          kubectl port-forward service/cloudops-app 8000:8000 &
+          curl --retry 10 --retry-connrefused --retry-delay 2 -fsS http://localhost:8000/health
+          ./scripts/smoke-test.sh
+      - name: Debug information on failure
+        if: failure()
+        run: |
+          kubectl get pods
+          kubectl describe pods
+          kubectl logs deployment/cloudops-app

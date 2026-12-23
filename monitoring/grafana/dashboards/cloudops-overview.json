@@ -1,0 +1,35 @@
+{
+  "uid": "cloudops-overview",
+  "title": "CloudOps Lab Overview",
+  "tags": ["cloudops", "training"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "HTTP requests by method",
+      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "cloudops_http_requests_total", "legendFormat": "{{method}} {{status}}", "refId": "A"}]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Application health (1 = healthy, 0 = unhealthy)",
+      "gridPos": {"h": 9, "w": 6, "x": 12, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "cloudops_health_status", "legendFormat": "health", "refId": "A"}]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Application uptime (seconds)",
+      "gridPos": {"h": 9, "w": 6, "x": 18, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "cloudops_process_uptime_seconds", "legendFormat": "uptime", "refId": "A"}]
+    }
+  ]
+}

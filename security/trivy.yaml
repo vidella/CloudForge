@@ -1,0 +1,10 @@
+# Example local scan:
+# trivy image --config security/trivy.yaml cloudops-lab-app
+severity:
+  - HIGH
+  - CRITICAL
+ignore-unfixed: true
+exit-code: 1
+scanners:
+  - vuln
+  - misconfig

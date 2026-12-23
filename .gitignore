@@ -1,0 +1,23 @@
+.env
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+override.tf
+*_override.tf
+
+# Local secrets
+.env.*
+!.env.example
+
+# Private keys and Terraform plans
+*.pem
+*.key
+*.tfplan
