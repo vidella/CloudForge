@@ -1,3 +1,3 @@
-aws_region            = "us-east-1"
+aws_region            = "ap-southeast-2"
 allowed_http_cidr     = "203.0.113.10/32" # replace with your public IP
 github_subject_prefix = "repo:OWNER@OWNER_ID/REPO@REPO_ID"
