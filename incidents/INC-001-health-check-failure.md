@@ -1,6 +1,6 @@
 # INC-001: Application health check failure
 
-**Status:** Exercise not yet completed  
+**Status:** Resolved  
 **Severity:** Low (local training environment)  
 **Impact:** The application health endpoint returns HTTP 503 and Docker may mark the container unhealthy.
 
