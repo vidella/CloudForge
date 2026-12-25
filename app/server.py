@@ -63,7 +63,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/":
             self._send(200, {"service": "cloudforge", "version": VERSION})
         elif path == "/health":
-            healthy = STATE["healthy"]
+            healthy = STATE["healthy"] and VERSION == "dev"
             self._send(200 if healthy else 503, {"status": "healthy" if healthy else "unhealthy"})
         elif path == "/ready":
             self._send(200, {"ready": True})
