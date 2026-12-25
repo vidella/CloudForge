@@ -16,7 +16,7 @@ docker restart "$CONTAINER"
 
 echo "Waiting for application health..."
 
-for i in {1..15}; do
+for attempt in {1..15}; do
   health=$(docker inspect --format='{{.State.Health.Status}}' "$CONTAINER")
 
   if [ "$health" = "healthy" ]; then
@@ -24,6 +24,7 @@ for i in {1..15}; do
     exit 0
   fi
 
+  echo "Health check attempt $attempt/15..."
   sleep 2
 done
 
