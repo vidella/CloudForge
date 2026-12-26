@@ -7,8 +7,9 @@ For each drill: predict, break, investigate, fix, then write a short report in `
 3. **IAM:** [x] remove `ecr:PutImage` from the deploy role, apply, deploy, read the error.
 4. **Network:** [x] change `allowed_http_cidr` to a wrong IP, confirm the connection times out, restore the correct IP, and verify HTTP 200.
 5. **OIDC:** [x] misspell the subject prefix. Find the failed call in CloudTrail.
-6. **Kubernetes:** set the memory limit to 8Mi, then point readiness at a wrong path. Use `describe` and `get events`.
+6. **Kubernetes:** [x] set the memory limit to 8Mi, then point readiness at a wrong path. Use `describe` and `get events`.
 7. **HTTP troubleshooting (local):** [x] Request /not-found using curl, confirm HTTP 404, inspect Docker logs using grep, and identify the missing route.
+8. **AWS application outage (additional):** [x] stop the application container through SSM, investigate the outage, restart it, and verify HTTP 200.
 
 ## Answer these without notes before applying for jobs
 - What happens, step by step, from `git push` to a running container?
