@@ -1,4 +1,4 @@
-# INC-003: Bad Deployment and Rollback
+# INC-002: Bad Deployment and Rollback
 
 **Status:** Resolved  
 **Severity:** Low (controlled training exercise)  
