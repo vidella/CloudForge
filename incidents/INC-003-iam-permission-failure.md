@@ -20,7 +20,10 @@ The `ecr:PutImage` permission had been deliberately removed from the GitHub depl
 Restore `ecr:PutImage` in `terraform/iam.tf` and apply the updated IAM policy.
 
 ## Verification
-Pending successful Terraform application and a fresh deployment.
+- Terraform successfully restored the `ecr:PutImage` permission.
+- A fresh Docker image was built and pushed to Amazon ECR.
+- GitHub Actions successfully deployed the image to EC2 through Systems Manager.
+- Deployment workflow completed successfully.
 
 ## Lessons Learned
 - Authentication and authorisation are different.
