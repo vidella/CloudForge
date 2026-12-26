@@ -1,60 +1,191 @@
 # CloudForge
 
-A small incident-tracking API with the full path around it: tests, a scanned container image, a keyless GitHub Actions deploy to AWS, and monitoring. The app is deliberately tiny so the focus stays on operating it.
+### Cloud Engineering | AWS | Infrastructure as Code | CI/CD | Incident Response
+
+CloudForge is a hands-on cloud engineering practice project built around AWS infrastructure, deployment automation, monitoring and incident troubleshooting.
+
+The project includes controlled failure scenarios designed to reproduce operational problems, investigate their causes, practise recovery and verify that services return to a healthy state.
+
+Each exercise is documented through incident reports, Git commits, feature branches and pull requests. This creates a traceable record of the changes made, the problems investigated, the evidence collected and the recovery steps taken.
+
+Developed with AI-assisted tooling, CloudForge also involves reverse engineering and hands-on testing to understand how its components work and how they interact.
+
+The repository is public so others can explore the implementation, reproduce the exercises, adapt the environment and use it for their own practice.
+
+---
 
 ## Architecture
 
-```text
-git push ─> GitHub Actions: unit tests ─ terraform validate ─ image scan ─ kind deploy
-                 │ all pass (main only)
-                 ├─ OIDC ─> short-lived AWS role
-                 ├─> Amazon ECR (image tagged with the commit SHA)
-                 └─> Systems Manager ─> EC2: pull, run, health check, roll back on failure
+### Application and deployment pipeline
 
-AWS VPC 10.20.0.0/16
-  Internet Gateway ─> public subnet 10.20.1.0/24 ─> EC2 (port 80 from one IP, no SSH)
-                                                      └─> CloudWatch Logs + status alarm
+```mermaid
+flowchart TD
+    A[GitHub] --> B[GitHub Actions]
+    B --> C[Tests and Validation]
+    C --> D[Docker Build]
+    D --> E[Amazon ECR]
+    B --> F[GitHub OIDC]
+    F --> G[AWS IAM]
+    G --> H[AWS Systems Manager]
+    E --> H
+    H --> I[EC2]
+    I --> J[Docker Application]
+    J --> K[Health Checks]
+    K --> L[Rollback on Failure]
+    J --> M[Prometheus]
+    M --> N[Grafana]
+    I --> O[CloudWatch]
 ```
 
-## What is where
+### AWS infrastructure
 
-| Area | Implementation | Files |
-|---|---|---|
-| CI/CD | Test, validate, scan, deploy with rollback | `.github/workflows/`, `scripts/deploy-on-host.sh` |
-| Infrastructure as Code | VPC, EC2, ECR, IAM, CloudWatch in Terraform | `terraform/` |
-| Containers | Non-root image, Docker Compose stack | `app/Dockerfile`, `compose.yaml` |
-| Kubernetes | 2 replicas, probes, limits, hardened pod, run in kind | `kubernetes/` |
-| API | Health, readiness, version, metrics, token-protected writes | `app/server.py`, `tests/` |
-| IAM and security | OIDC, scoped roles, documented gaps | `terraform/iam.tf`, `security/checklist.md` |
-| Networking | Own VPC, route table, security group rules | `terraform/network.tf` |
-| Operations | Prometheus, Grafana, runbook, incident report | `monitoring/`, `runbooks/`, `incidents/` |
+```mermaid
+flowchart TB
+    Internet --> IGW[Internet Gateway]
+    subgraph VPC[AWS VPC]
+        subgraph Subnet[Public Subnet]
+            SG[Security Group]
+            EC2[EC2 Instance]
+            App[Docker Application]
+            SG --> EC2 --> App
+        end
+    end
+    IGW --> SG
+    SSM[Systems Manager] --> EC2
+    EC2 --> CW[CloudWatch]
+```
 
-Kubernetes is exercised locally and in CI only. The AWS deployment runs a single container on EC2 to keep cost low.
+---
 
-## Run locally
+## Technical Stack
+
+| Area | Technologies |
+|---|---|
+| Cloud Infrastructure | AWS, EC2, ECR, Systems Manager |
+| Networking | VPC, CIDR, subnets, routing, security groups |
+| Infrastructure as Code | Terraform |
+| Containers | Docker, Docker Compose |
+| CI/CD | GitHub Actions |
+| Identity and Access | IAM, GitHub OIDC |
+| Monitoring | Prometheus, Grafana, CloudWatch |
+| Operations | Linux, logs, HTTP, troubleshooting |
+| Orchestration Practice | Kubernetes, kind |
+| Version Control | Git, GitHub |
+
+## Engineering Work
+
+| Capability | Practical implementation |
+|---|---|
+| Infrastructure automation | Provisioned AWS resources using Terraform |
+| Cloud networking | Configured VPC, subnet, routing and security groups |
+| Container operations | Built, deployed and inspected Docker containers |
+| CI/CD | Automated validation, image builds and deployment |
+| Cloud authentication | Configured IAM roles and GitHub OIDC |
+| Deployment recovery | Implemented health verification and rollback |
+| Observability | Configured metrics, dashboards, alerts and logs |
+| Troubleshooting | Investigated failures and verified service recovery |
+
+## Monitoring
+
+<box>
+  <grid columns={3} gap={2}>
+    <grid-item>
+      **Prometheus**
+      <text color="secondary" size="xs">Metrics and availability</text>
+    </grid-item>
+    <grid-item>
+      **Grafana**
+      <text color="secondary" size="xs">Dashboards and alerts</text>
+    </grid-item>
+    <grid-item>
+      **CloudWatch**
+      <text color="secondary" size="xs">AWS logs and alarms</text>
+    </grid-item>
+  </grid>
+</box>
+
+Application endpoints: `/health` · `/ready` · `/version` · `/metrics`
+
+## Engineering Process and Documentation
+
+CloudForge is built around more than successful deployments. I also use it to investigate what happens when systems fail.
+
+The development and troubleshooting process is documented through:
+
+- Git commits and feature branches.
+- Pull requests and code changes.
+- Controlled failure and recovery exercises.
+- Incident reports containing investigation evidence and corrective actions.
+
+This makes it possible to follow the engineering work, understand the problems encountered and see how changes were tested and resolved.
+
+**See [`docs/learning.md`](docs/learning.md) for the documented learning journey, completed exercises, technical investigations and ongoing development.**
+
+See [`incidents/`](incidents/) for individual incident reports.
+
+## Run Locally
+
+**Requirements:** Git, Docker and Docker Compose.
 
 ```bash
-cp .env.example .env        # set GRAFANA_PASSWORD
+git clone https://github.com/vidella/CloudForge.git
+cd CloudForge
+cp .env.example .env
+```
+
+Set `GRAFANA_PASSWORD` in `.env`, then:
+
+```bash
 docker compose up --build -d --wait
 ./scripts/smoke-test.sh
 ```
 
-App: http://localhost:8000 · Prometheus: http://localhost:9090 · Grafana: http://localhost:3000
+| Service | Address |
+|---|---|
+| Application | http://localhost:8000 |
+| Prometheus | http://localhost:9090 |
+| Grafana | http://localhost:3000 |
 
-## API
+Stop the environment:
 
-| Method | Path | Notes |
-|---|---|---|
-| GET | `/health`, `/ready`, `/version`, `/metrics` | operational endpoints |
-| GET | `/api/incidents` | list incidents |
-| POST | `/api/incidents` | `{"title": "..."}` with `Authorization: Bearer $API_TOKEN` |
+```bash
+docker compose down
+```
 
-Data is held in memory: it is lost on restart and not shared between replicas.
+## Open Practice Project
 
-## Deploy to AWS
+Anyone can clone, fork and adapt CloudForge to:
 
-See [docs/SETUP.md](docs/SETUP.md). It costs money while running; `terraform destroy` removes it.
+- Explore Terraform and AWS infrastructure.
+- Study Docker and CI/CD workflows.
+- Understand IAM and OIDC authentication.
+- Inspect metrics, dashboards and logs.
+- Reproduce troubleshooting exercises.
+- Experiment with deployment and recovery.
 
-## Limitations
+Useful resources:
+- [Setup and architecture](docs/SETUP.md)
+- [Learning journey and exercises](docs/learning.md)
+- [Incident reports](incidents/)
+- [Terraform configuration](terraform/)
+- [GitHub Actions workflows](.github/workflows/)
 
-No TLS, one instance, local Terraform state, no database. Details in [security/checklist.md](security/checklist.md).
+## Current Scope
+
+CloudForge is a portfolio and practice environment, not a production-ready platform.
+
+- Single EC2 application instance.
+- HTTP rather than HTTPS.
+- No persistent application database.
+- Local Terraform state.
+- Kubernetes used for local and CI practice, not AWS hosting.
+
+AWS deployment requires your own account and configuration. Resources may incur charges. Review the Terraform configuration and destroy resources when finished.
+
+---
+
+## Project Focus
+
+**Build infrastructure. Understand the system. Investigate failures. Verify recovery. Document the work.**
+
+CloudForge brings together AWS infrastructure, automation and operational troubleshooting. Each incident is documented with its symptoms, investigation, findings and recovery steps, allowing others to explore the implementation and use it for their own practice.
