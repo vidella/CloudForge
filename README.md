@@ -8,9 +8,8 @@ The project includes controlled failure scenarios designed to reproduce operatio
 
 Each exercise is documented through incident reports, Git commits, feature branches and pull requests. This creates a traceable record of the changes made, the problems investigated, the evidence collected and the recovery steps taken.
 
-Developed with AI-assisted tooling, CloudForge also involves reverse engineering and hands-on testing to understand how its components work and how they interact.
 
-The repository is public so others can explore the implementation, reproduce the exercises, adapt the environment and use it for their own practice.
+
 
 ---
 
@@ -87,22 +86,11 @@ flowchart TB
 
 ## Monitoring
 
-<box>
-  <grid columns={3} gap={2}>
-    <grid-item>
-      **Prometheus**
-      <text color="secondary" size="xs">Metrics and availability</text>
-    </grid-item>
-    <grid-item>
-      **Grafana**
-      <text color="secondary" size="xs">Dashboards and alerts</text>
-    </grid-item>
-    <grid-item>
-      **CloudWatch**
-      <text color="secondary" size="xs">AWS logs and alarms</text>
-    </grid-item>
-  </grid>
-</box>
+| Tool | Purpose |
+|---|---|
+| **Prometheus** | Collects application metrics and monitors availability |
+| **Grafana** | Displays dashboards and manages alerts |
+| **CloudWatch** | Collects AWS logs, metrics and alarms |
 
 Application endpoints: `/health` · `/ready` · `/version` · `/metrics`
 
@@ -119,7 +107,7 @@ The development and troubleshooting process is documented through:
 
 This makes it possible to follow the engineering work, understand the problems encountered and see how changes were tested and resolved.
 
-**See [`docs/learning.md`](docs/learning.md) for the documented learning journey, completed exercises, technical investigations and ongoing development.**
+**See [`docs/LEARNING.md`](docs/LEARNING.md) for the documented learning journey, completed exercises, technical investigations and ongoing development.**
 
 See [`incidents/`](incidents/) for individual incident reports.
 
