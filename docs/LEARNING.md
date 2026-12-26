@@ -5,7 +5,7 @@ For each drill: predict, break, investigate, fix, then write a short report in `
 1. **Health failure (local):** [x] open `/simulate/failure`; use `docker compose ps`, logs and Grafana.
 2. **Bad deploy (AWS):** [x] on a branch, make `/health` return 503 only when `APP_VERSION` is not `dev`, merge, and watch the rollback. Then revert.
 3. **IAM:** [x] remove `ecr:PutImage` from the deploy role, apply, deploy, read the error.
-4. **Network:** change `allowed_http_cidr` to a wrong IP. Why does it time out instead of refusing?
+4. **Network:** [x] change `allowed_http_cidr` to a wrong IP, confirm the connection times out, restore the correct IP, and verify HTTP 200.
 5. **OIDC:** misspell the subject prefix. Find the failed call in CloudTrail.
 6. **Kubernetes:** set the memory limit to 8Mi, then point readiness at a wrong path. Use `describe` and `get events`.
 7. **HTTP troubleshooting (local):** [x] Request /not-found using curl, confirm HTTP 404, inspect Docker logs using grep, and identify the missing route.
