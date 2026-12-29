@@ -2,7 +2,7 @@
 
 For each drill: predict, break, investigate, fix, then write a short report in `incidents/`.
 
-1. **Health failure (local):** [x] open `/simulate/failure`; use `docker compose ps`, logs and Grafana.
+1. **Health failure (local):** [x] Triggered `/simulate/failure`, verified HTTP 503 from `/health`, inspected Docker status and application logs, then recovered using `/simulate/recovery` and verified HTTP 200.
 2. **Bad deploy (AWS):** [x] on a branch, make `/health` return 503 only when `APP_VERSION` is not `dev`, merge, and watch the rollback. Then revert.
 3. **IAM:** [x] remove `ecr:PutImage` from the deploy role, apply, deploy, read the error.
 4. **Network:** [x] change `allowed_http_cidr` to a wrong IP, confirm the connection times out, restore the correct IP, and verify HTTP 200.
