@@ -2,24 +2,29 @@
 
 **Status:** Resolved  
 **Severity:** Low (local training environment)  
-**Impact:** The application health endpoint returns HTTP 503 and Docker may mark the container unhealthy.
+**Environment:** Docker Compose, CloudForge
 
-## Customer report
+## Summary
+A controlled local exercise, completed: the application's failure simulation was used to make the health check fail, then the application was recovered.
 
-"The application is responding, but our health check says it is unhealthy."
+## Impact
+`/health` returns HTTP 503 while the simulation is active. No cloud resources are involved.
 
-## Your investigation
+## Root Cause
+Deliberate. `/simulate/failure` sets the application's health state to unhealthy (enabled only when `ENABLE_SIMULATION=true`).
 
-1. Check `/health` and record the HTTP status.
-2. Check `docker compose ps` and the container health status.
-3. Inspect application logs.
-4. Open `/metrics` and find `cloudforge_health_status`.
-5. Identify how the lab's failure simulation changes health state.
+## How it shows up
+- `/health` returns HTTP 503 with `{"status": "unhealthy"}`.
+- `/metrics` reports `cloudforge_health_status 0`.
+- Docker's health check (every 10 s, 3 retries) marks the container unhealthy.
 
 ## Recovery
+Call `/simulate/recovery`.
 
-Call `http://localhost:8000/simulate/recovery` and verify `/health` returns HTTP 200 again.
+## Verification
+`/health` returns HTTP 200 with `{"status": "healthy"}`.
 
-## Your write-up
+## Lesson
+A running application can still be unhealthy, so check the health endpoint and not only whether the process is up.
 
-Fill in: symptom, evidence, root cause, exact recovery action, verification and prevention. Do not copy a generic answer; record what you observed.
+*Terminal output from the original run is not attached.*
