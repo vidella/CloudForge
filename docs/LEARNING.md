@@ -20,3 +20,23 @@ For each drill: predict, break, investigate, fix, then write a short report in `
 - What is in Terraform state, and why keep it out of Git?
 - Why do two replicas show different incident lists, and how would you fix it?
 - What would you change for real production?
+
+
+### Deployment paused after infrastructure teardown
+
+**Status:** CI verified, AWS deployment intentionally skipped.
+
+I previously provisioned the CloudForge infrastructure using Terraform and tested the GitHub Actions deployment pipeline with AWS OIDC authentication.
+
+I later destroyed the AWS infrastructure using `terraform destroy` to avoid ongoing cloud costs.
+
+I verified that:
+- GitHub Actions CI tests pass.
+- Docker image build checks pass.
+- Kubernetes checks pass.
+- Terraform validation passes.
+- The deployment job is skipped because `AWS_ROLE_ARN` is not configured.
+
+The deployment workflow and OIDC configuration remain in the repository for future use.
+
+**Lesson:** A successful CI pipeline does not necessarily mean an application has been deployed. CI validates the project, while deployment requires valid AWS credentials and available infrastructure.
