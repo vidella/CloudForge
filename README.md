@@ -40,19 +40,22 @@ flowchart TD
 
 ```mermaid
 flowchart TB
-    Internet --> IGW[Internet Gateway]
-    subgraph VPC[AWS VPC]
-        subgraph Subnet[Public Subnet]
-            SG[Security Group]
-            EC2[EC2 Instance]
-            App[Docker Application]
-            SG --> EC2 --> App
+    User([Allowed IP only]) -->|HTTP :80| IGW[Internet Gateway]
+    GHA[GitHub Actions] -->|OIDC| IAM[IAM deploy role]
+    IAM -->|push image| ECR[Amazon ECR]
+    IAM -->|send deploy command| SSM[Systems Manager<br/>Run Command]
+    subgraph VPC["VPC 10.20.0.0/16"]
+        subgraph Subnet["Public subnet 10.20.1.0/24, single AZ"]
+            EC2["EC2 t3.micro<br/>Docker app, port 80 to 8000<br/>In: 80, out: 443, no SSH"]
         end
     end
-    IGW --> SG
-    SSM[Systems Manager] --> EC2
-    EC2 --> CW[CloudWatch]
+    IGW --> EC2
+    ECR -->|pull image| EC2
+    SSM -->|runs deploy script| EC2
+    EC2 -->|container logs| CW[CloudWatch<br/>logs and 1 alarm]
 ```
+
+Prometheus, Grafana and Kubernetes run locally or in CI only, not on AWS.
 
 ---
 
